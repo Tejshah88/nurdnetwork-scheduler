@@ -568,7 +568,7 @@ function bookingCard(booking) {
       .update({ meet_link: value || null })
       .eq("id", booking.id);
     if (error) showToast(error.message);
-    else showToast("Meet link saved.");
+    else { booking.meet_link = value || null; showToast("Meet link saved."); }
   });
 
   const statusSelect = document.createElement("select");
@@ -601,7 +601,38 @@ function bookingCard(booking) {
     }
   });
 
-  actions.append(meet, saveLink, statusSelect, saveStatus);
+  if (booking.status === "confirmed") {
+        const draftEmail = document.createElement("button");
+        draftEmail.type = "button";
+        draftEmail.className = "secondary-button";
+        draftEmail.textContent = "Draft confirmation email";
+        draftEmail.addEventListener("click", () => {
+                window.location.assign(confirmationDraftUrl(booking));
+        });
+        actions.append(draftEmail);
+  }
+
+    const deleteBooking = document.createElement("button");
+    deleteBooking.type = "button";
+    deleteBooking.className = "danger-button";
+    deleteBooking.textContent = "Delete booking";
+    deleteBooking.addEventListener("click", async () => {
+          if (!window.confirm(`Permanently delete the booking for ${booking.team_name}?`)) return;
+          const { data, error } = await supabase.from("call_bookings")
+            .delete()
+            .eq("id", booking.id)
+            .select("id");
+          if (error) {
+                  showToast(error.message);
+          } else if (!data?.length) {
+                  showToast("Booking was not found or you don’t have permission to delete it.");
+          } else {
+                  showToast("Booking deleted.");
+                  await loadOrganizerDashboard();
+          }
+    });
+
+    actions.append(meet, saveLink, statusSelect, saveStatus, deleteBooking);
   card.append(header, details, actions);
   return card;
 }
