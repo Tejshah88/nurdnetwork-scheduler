@@ -32,4 +32,4 @@ Serve this folder with any static HTTP server, then open its local URL. The page
 
 ## Call and calendar integration
 
-Open slots are generated from each organizer's weekly rules in `America/Los_Angeles`, so daylight-saving changes are handled by the database. Teams may request a different time; organizers can review and approve or decline it. Organizers can paste a Google Meet link onto any booking. Automatic Google Calendar event and Meet creation is not configured yet and will require a Google OAuth integration.
+Open slots are generated from each organizer's weekly rules in `America/Los_Angeles`, so daylight-saving changes are handled by the database. Teams may request a different time; organizers can review and approve or decline it. Organizers can paste a Google Meet link onto any booking, delete bookings they no longer need, and open a prefilled Gmail draft for confirmed bookings to review and send manually. Automatic Google Calendar event and Meet creation is not configured yet and will require a Google OAuth integration.
