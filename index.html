@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="Find a time to connect with the NURD Network team.">
+    <title>NURD Network | Schedule a call</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="NURD Network home">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span>NURD <span class="brand-light">NETWORK</span></span>
+      </a>
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="tab-button is-active" id="book-tab" type="button" aria-selected="true">Book a call</button>
+        <button class="tab-button" id="organizer-tab" type="button" aria-selected="false">Organizer</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="booking-view" class="view">
+        <div class="hero">
+          <p class="eyebrow">LET'S CONNECT</p>
+          <h1>Make room for a<br><span>good conversation.</span></h1>
+          <p class="hero-copy">Pick an open time for your team to meet with the NURD Network. All times are shown in Pacific Time.</p>
+          <div class="hero-details">
+            <span class="detail-icon" aria-hidden="true">◷</span>
+            <span>Usually available Sundays</span>
+            <span class="detail-divider" aria-hidden="true"></span>
+            <span>30–180 minute calls</span>
+          </div>
+        </div>
+
+        <div class="booking-layout">
+          <section class="panel calendar-panel" aria-labelledby="calendar-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">OPEN TIMES</p>
+                <h2 id="calendar-title">Choose a date</h2>
+              </div>
+              <label class="duration-control">
+                <span>Call length</span>
+                <select id="duration">
+                  <option value="30">30 min</option>
+                  <option value="60" selected>60 min</option>
+                  <option value="90">90 min</option>
+                  <option value="120">2 hours</option>
+                  <option value="150">2.5 hours</option>
+                  <option value="180">3 hours</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="month-nav">
+              <button id="previous-month" class="icon-button" type="button" aria-label="Previous month">‹</button>
+              <h3 id="month-label" aria-live="polite"></h3>
+              <button id="next-month" class="icon-button" type="button" aria-label="Next month">›</button>
+            </div>
+            <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Available dates"></div>
+            <p class="timezone-note"><span class="availability-dot"></span> Times are in Pacific Time (PT)</p>
+          </section>
+
+          <section class="panel times-panel" aria-labelledby="times-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">YOUR DAY</p>
+                <h2 id="times-title">Available times</h2>
+              </div>
+            </div>
+            <p id="selected-date" class="selected-date">Choose a date to see open times.</p>
+            <div id="slot-list" class="slot-list" aria-live="polite"></div>
+            <p id="slot-empty" class="empty-state">Select a day on the calendar to get started.</p>
+            <button id="request-time-button" class="text-button" type="button">Need a different time? Request one <span aria-hidden="true">→</span></button>
+          </section>
+        </div>
+      </section>
+
+      <section id="organizer-view" class="view is-hidden" aria-labelledby="organizer-title">
+        <div class="organizer-intro">
+          <p class="eyebrow">NURD NETWORK TEAM</p>
+          <h1 id="organizer-title">Organizer dashboard</h1>
+          <p>Manage your availability, upcoming calls, and time requests.</p>
+        </div>
+        <div id="organizer-content" class="organizer-content"></div>
+      </section>
+    </main>
+
+    <dialog id="booking-dialog" class="dialog">
+      <form id="booking-form" class="dialog-card">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">BOOK YOUR CALL</p>
+        <h2>Tell us a little about your team.</h2>
+        <p id="booking-summary" class="form-summary"></p>
+        <input type="hidden" id="booking-start">
+        <input type="hidden" id="booking-duration">
+        <label>Team or organization name<input name="team_name" required maxlength="120" autocomplete="organization"></label>
+        <div class="form-row">
+          <label>Your name<input name="contact_name" required maxlength="120" autocomplete="name"></label>
+          <label>Email address<input name="contact_email" type="email" required maxlength="254" autocomplete="email"></label>
+        </div>
+        <label>What would you like to talk about?<input name="topic" required maxlength="160"></label>
+        <label>Anything else we should know? <span class="optional">(optional)</span><textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+        <p class="form-error" id="booking-error" role="alert"></p>
+        <button class="primary-button" type="submit">Confirm this time</button>
+      </form>
+    </dialog>
+
+    <dialog id="request-dialog" class="dialog">
+      <form id="request-form" class="dialog-card">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button>
+        <p class="eyebrow">ANOTHER TIME WORK BETTER?</p>
+        <h2>Send us a time request.</h2>
+        <p class="form-summary">Tell us when your team is free. We’ll review your request and follow up by email. Times are interpreted as Pacific Time.</p>
+        <label>Team or organization name<input name="team_name" required maxlength="120" autocomplete="organization"></label>
+        <div class="form-row">
+          <label>Your name<input name="contact_name" required maxlength="120" autocomplete="name"></label>
+          <label>Email address<input name="contact_email" type="email" required maxlength="254" autocomplete="email"></label>
+        </div>
+        <label>What would you like to talk about?<input name="topic" required maxlength="160"></label>
+        <div class="form-row">
+          <label>Preferred date<input name="request_date" type="date" required></label>
+          <label>Preferred start time<input name="request_time" type="time" required></label>
+        </div>
+        <label>Call length
+          <select name="duration_minutes">
+            <option value="30">30 minutes</option>
+            <option value="60" selected>60 minutes</option>
+            <option value="90">90 minutes</option>
+            <option value="120">2 hours</option>
+            <option value="150">2.5 hours</option>
+            <option value="180">3 hours</option>
+          </select>
+        </label>
+        <label>Anything else we should know? <span class="optional">(optional)</span><textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+        <p class="form-error" id="request-error" role="alert"></p>
+        <button class="primary-button" type="submit">Send time request</button>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer><span>© <span id="current-year"></span> NURD Network</span><span>Built for better conversations.</span></footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
