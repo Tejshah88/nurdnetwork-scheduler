@@ -8,7 +8,7 @@ To deploy, enable GitHub Pages with **GitHub Actions** as the source in reposito
 
 ## Supabase setup
 
-1. Apply [`supabase/migrations/20261226000000_initial_scheduler_schema.sql`](./supabase/migrations/20261226000000_initial_scheduler_schema.sql) to the Supabase project. It creates the booking tables, the Sunday 8 AM–noon Pacific default, row-level security policies, and the public booking functions.
+1. Apply [`supabase/migrations/20261226000000_initial_scheduler_schema.sql`](./supabase/migrations/20261226000000_initial_scheduler_schema.sql) to create the booking tables, Sunday 8 AM–noon Pacific default, row-level security policies, and public booking functions. Then apply the [organizer-management migrations](./supabase/migrations/) in order to enable organizer invites.
 2. Add organizer email addresses to `public.scheduler_admins`. For example:
 
    ```sql
@@ -17,6 +17,7 @@ To deploy, enable GitHub Pages with **GitHub Actions** as the source in reposito
    on conflict (email) do nothing;
    ```
 
+   The first organizer must be added this way. Once that organizer signs in, organizers can add additional email addresses from the Organizer dashboard. Each person signs in with their own emailed magic link.
 3. In Supabase Auth URL Configuration, set the site URL to the GitHub Pages URL and add that URL to the allowed redirect URLs.
 4. Make sure the Email provider is enabled. Organizers sign in with an emailed magic link.
 

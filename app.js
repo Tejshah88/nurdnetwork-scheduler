@@ -368,6 +368,65 @@ function unauthorizedOrganizer() {
   });
 }
 
+function createOrganizerManagementSection(organizers) {
+  const section = document.createElement("section");
+  section.className = "organizer-section organizer-management";
+  section.innerHTML = `
+    <div class="section-heading">
+      <h2 class="section-title">Organizer access</h2>
+      <p class="section-subtitle">Add an email address to let another organizer sign in with a secure magic link. Only existing organizers can add emails.</p>
+    </div>
+    <form class="organizer-add-form">
+      <label for="new-organizer-email">New organizer email address</label>
+      <div class="inline-form organizer-add-row">
+        <input id="new-organizer-email" type="email" maxlength="254" autocomplete="email" placeholder="organizer@example.com" required>
+        <button class="primary-button" type="submit">Add organizer</button>
+      </div>
+      <p class="form-error" role="alert"></p>
+    </form>
+    <h3 class="section-title organizer-list-title">Authorized organizers</h3>
+    <ul class="organizer-list" aria-label="Authorized organizer emails"></ul>`;
+
+  const list = $(".organizer-list", section);
+  for (const organizer of organizers) {
+    const item = document.createElement("li");
+    item.textContent = organizer.email;
+    list.append(item);
+  }
+
+  const form = $(".organizer-add-form", section);
+  const emailInput = $("#new-organizer-email", section);
+  const submitButton = $('button[type="submit"]', form);
+  const errorEl = $(".form-error", form);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showError(errorEl);
+    setLoading(submitButton, true, "Adding…");
+    try {
+      const { data, error } = await supabase.rpc("add_scheduler_admin", {
+        p_email: emailInput.value.trim().toLowerCase(),
+      });
+      if (error) {
+        showError(errorEl, error.message || "We couldn’t add this organizer. Please try again.");
+        return;
+      }
+      if (data) {
+        emailInput.value = "";
+        showToast("Organizer added. They can sign in with their email.");
+      } else {
+        showToast("That email already has organizer access.");
+      }
+      await loadOrganizerDashboard();
+    } catch (error) {
+      showError(errorEl, error.message || "We couldn’t add this organizer. Please try again.");
+    } finally {
+      setLoading(submitButton, false);
+    }
+  });
+
+  return section;
+}
+
 function createAvailabilityRow(weekday, rule) {
   const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const row = document.createElement("div");
@@ -492,12 +551,13 @@ function bookingCard(booking) {
 async function loadOrganizerDashboard() {
   const content = $("#organizer-content");
   content.replaceChildren();
-  const [availabilityResult, bookingsResult] = await Promise.all([
+  const [availabilityResult, bookingsResult, organizersResult] = await Promise.all([
     supabase.from("availability_rules").select("*").order("weekday"),
     supabase.from("call_bookings").select("*").order("starts_at", { ascending: false }).limit(100),
+    supabase.from("scheduler_admins").select("email").order("email"),
   ]);
-  if (availabilityResult.error || bookingsResult.error) {
-    showToast((availabilityResult.error || bookingsResult.error).message);
+  if (availabilityResult.error || bookingsResult.error || organizersResult.error) {
+    showToast((availabilityResult.error || bookingsResult.error || organizersResult.error).message);
     return;
   }
 
@@ -577,7 +637,7 @@ async function loadOrganizerDashboard() {
   }
 
   grid.append(availabilitySection, bookingsSection);
-  content.append(toolbar, grid);
+  content.append(toolbar, createOrganizerManagementSection(organizersResult.data || []), grid);
 }
 
 async function renderOrganizer() {
