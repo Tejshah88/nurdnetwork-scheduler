@@ -8,7 +8,7 @@ To deploy, enable GitHub Pages with **GitHub Actions** as the source in reposito
 
 ## Supabase setup
 
-1. Apply [`supabase/migrations/20261226000000_initial_scheduler_schema.sql`](./supabase/migrations/20261226000000_initial_scheduler_schema.sql) to create the booking tables, Sunday 8 AM–noon Pacific default, row-level security policies, and public booking functions. Then apply the [organizer-management migrations](./supabase/migrations/) in order to enable organizer invites.
+1. Apply [`supabase/migrations/20261226000000_initial_scheduler_schema.sql`](./supabase/migrations/20261226000000_initial_scheduler_schema.sql) to create the booking tables, Sunday 8 AM–noon Pacific default, row-level security policies, and public booking functions. Then apply the remaining migrations in order to enable organizer invites and request-email notifications.
 2. Add organizer email addresses to `public.scheduler_admins`. For example:
 
    ```sql
@@ -20,6 +20,9 @@ To deploy, enable GitHub Pages with **GitHub Actions** as the source in reposito
    The first organizer must be added this way. Once that organizer signs in, organizers can add additional email addresses from the Organizer dashboard. Each person signs in with their own emailed magic link.
 3. In Supabase Auth URL Configuration, set the site URL to the GitHub Pages URL and add that URL to the allowed redirect URLs.
 4. Make sure the Email provider is enabled. Organizers sign in with an emailed magic link.
+5. Deploy the `booking-notifications` Edge Function with `supabase functions deploy booking-notifications`, then set the function secrets `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The sender address must be verified with Resend. The function emails organizers and requesters about alternate-time requests and sends the requester final details when an organizer confirms the request. Confirmation requests are authorized inside the function.
+
+Instagram is not automatically messaged. Requesters can put their handle in the notes for organizers to follow up manually.
 
 The browser uses the Supabase project URL and publishable key in `app.js`; publishable keys are intended for client apps. Never put a Supabase service-role key in this repository.
 

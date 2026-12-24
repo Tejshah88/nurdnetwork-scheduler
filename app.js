@@ -292,7 +292,7 @@ $("#request-form").addEventListener("submit", async (event) => {
   const values = new FormData(form);
   const localStart = `${values.get("request_date")}T${values.get("request_time")}:00`;
   setLoading(submitButton, true, "Sending…");
-  const { error } = await supabase.rpc("request_call_time", {
+  const { data: bookingId, error } = await supabase.rpc("request_call_time", {
     p_team_name: values.get("team_name"),
     p_contact_name: values.get("contact_name"),
     p_contact_email: values.get("contact_email"),
@@ -303,12 +303,30 @@ $("#request-form").addEventListener("submit", async (event) => {
   });
   setLoading(submitButton, false);
   if (error) {
-    showError(errorEl, "We couldn’t send this request. Check the details and choose a future date and time.");
+    const message = error.message.includes("Please wait before sending")
+      ? error.message
+      : "We couldn’t send this request. Check the details and choose a future date and time.";
+    showError(errorEl, message);
     return;
   }
+
+  let notificationError;
+  try {
+    ({ error: notificationError } = await supabase.functions.invoke("booking-notifications", {
+      body: { booking_id: bookingId, event: "request_submitted" },
+    }));
+  } catch (error) {
+    notificationError = error;
+  }
+
   requestDialog.close();
   form.reset();
-  showToast("Time request sent. We’ll review it and follow up by email.");
+  if (notificationError) {
+    console.error("Time request email notification failed.", notificationError);
+    showToast("Your request was saved, but automatic emails could not be sent. The team can still see your request.");
+  } else {
+    showToast("Request submitted. Check your email for confirmation.");
+  }
 });
 
 async function sendMagicLink(email) {
@@ -538,7 +556,24 @@ function bookingCard(booking) {
       .eq("id", booking.id);
     if (error) showToast(error.message);
     else {
-      showToast("Booking status updated.");
+      if (booking.booking_type === "time_request" && statusSelect.value === "confirmed") {
+        let notificationError;
+        try {
+          ({ error: notificationError } = await supabase.functions.invoke("booking-notifications", {
+            body: { booking_id: booking.id, event: "request_confirmed" },
+          }));
+        } catch (error) {
+          notificationError = error;
+        }
+        if (notificationError) {
+          console.error("Time request confirmation email failed.", notificationError);
+          showToast("Request confirmed, but the confirmation email failed. Update the status again to retry.");
+        } else {
+          showToast("Request confirmed and final details emailed.");
+        }
+      } else {
+        showToast("Booking status updated.");
+      }
       await loadOrganizerDashboard();
     }
   });
