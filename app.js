@@ -78,6 +78,40 @@ function formatPacific(value, options = {}) {
   }).format(new Date(value));
 }
 
+function confirmationDraftUrl(booking) {
+  const formattedStart = formatPacific(booking.starts_at, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+  const body = [
+    `Hi ${booking.contact_name},`,
+    "",
+    "Your NURD Network call is confirmed.",
+    "",
+    `Team: ${booking.team_name}`,
+    `Date and time: ${formattedStart}`,
+    `Duration: ${booking.duration_minutes} minutes`,
+    `Topic: ${booking.topic}`,
+    booking.meet_link ? `Google Meet link: ${booking.meet_link}` : "We’ll send the Google Meet link separately.",
+    "",
+    "Best,",
+    "NURD Network",
+  ].join("\n");
+  const params = new URLSearchParams({
+    view: "cm",
+    fs: "1",
+    to: booking.contact_email,
+    su: `NURD Network call confirmed: ${booking.team_name}`,
+    body,
+  });
+  return `https://mail.google.com/mail/?${params}`;
+}
+
 function renderCalendar() {
   const year = state.month.getFullYear();
   const month = state.month.getMonth();
@@ -557,24 +591,13 @@ function bookingCard(booking) {
     if (error) showToast(error.message);
     else {
       if (booking.booking_type === "time_request" && statusSelect.value === "confirmed") {
-        let notificationError;
-        try {
-          ({ error: notificationError } = await supabase.functions.invoke("booking-notifications", {
-            body: { booking_id: booking.id, event: "request_confirmed" },
-          }));
-        } catch (error) {
-          notificationError = error;
-        }
-        if (notificationError) {
-          console.error("Time request confirmation email failed.", notificationError);
-          showToast("Request confirmed, but the confirmation email failed. Update the status again to retry.");
-        } else {
-          showToast("Request confirmed and final details emailed.");
-        }
+        const draftUrl = confirmationDraftUrl(booking);
+        await loadOrganizerDashboard();
+        window.location.assign(draftUrl);
       } else {
         showToast("Booking status updated.");
+        await loadOrganizerDashboard();
       }
-      await loadOrganizerDashboard();
     }
   });
 

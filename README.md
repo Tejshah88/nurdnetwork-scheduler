@@ -20,7 +20,7 @@ To deploy, enable GitHub Pages with **GitHub Actions** as the source in reposito
    The first organizer must be added this way. Once that organizer signs in, organizers can add additional email addresses from the Organizer dashboard. Each person signs in with their own emailed magic link.
 3. In Supabase Auth URL Configuration, set the site URL to the GitHub Pages URL and add that URL to the allowed redirect URLs.
 4. Make sure the Email provider is enabled. Organizers sign in with an emailed magic link.
-5. Deploy the `booking-notifications` Edge Function with `supabase functions deploy booking-notifications`, then set the function secrets `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The sender address must be verified with Resend. The function emails organizers and requesters about alternate-time requests and sends the requester final details when an organizer confirms the request. Confirmation requests are authorized inside the function.
+5. Deploy the `booking-notifications` Edge Function with `supabase functions deploy booking-notifications`, then set the function secrets `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. The sender address must be verified with Resend. The function emails organizers and requesters about alternate-time requests. When an organizer confirms a request, the dashboard opens a prefilled Gmail draft with the final details; the organizer reviews and sends it manually.
 
 Instagram is not automatically messaged. Requesters can put their handle in the notes for organizers to follow up manually.
 
